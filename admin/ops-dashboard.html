@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>golive.wiki — 반찬 운영 지표 (§7)</title>
+<link rel="stylesheet" href="../styles/tokens.css"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--at-dark);
+    color: var(--at-text-main);
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    min-height: 100vh;
+    padding: 24px;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+
+  /* --- topbar --- */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; margin-bottom: 24px; flex-wrap: wrap;
+  }
+  .topbar h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+  .topbar .sub { font-size: 13px; color: var(--at-text-muted); margin-top: 2px; }
+
+  /* --- 필터 --- */
+  .filters {
+    display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap;
+    background: var(--at-surface); border: 1px solid var(--at-border);
+    border-radius: 12px; padding: 16px; margin-bottom: 20px;
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--at-text-muted); font-weight: 600;
+  }
+  .field input, .field select {
+    background: var(--at-dark); color: var(--at-text-main);
+    border: 1px solid var(--at-border); border-radius: 8px;
+    padding: 8px 10px; font-size: 13px; font-family: inherit;
+    min-width: 140px;
+  }
+  .field input:focus, .field select:focus {
+    outline: none; border-color: var(--at-primary);
+  }
+  .btn {
+    background: var(--at-primary); color: #052e28;
+    border: none; border-radius: 8px; padding: 10px 18px;
+    font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer;
+    transition: background .15s;
+  }
+  .btn:hover { background: var(--at-primary-hover); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-ghost {
+    background: transparent; color: var(--at-text-main);
+    border: 1px solid var(--at-border); font-weight: 600;
+  }
+  .btn-ghost:hover { background: var(--at-pill-bg); border-color: var(--at-border-hover); }
+
+  /* --- 상태 배너 --- */
+  .banner {
+    border-radius: 10px; padding: 12px 16px; margin-bottom: 20px;
+    font-size: 13px; line-height: 1.5; display: none;
+  }
+  .banner.show { display: block; }
+  .banner.err  { background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.4); color: #fca5a5; }
+  .banner.warn { background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.4); color: #fcd34d; }
+  .banner.info { background: rgba(10,101,252,.12); border: 1px solid rgba(10,101,252,.4); color: #93c5fd; }
+
+  /* --- KPI 카드 --- */
+  .kpi-grid {
+    display: grid; gap: 14px; margin-bottom: 20px;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  }
+  .kpi {
+    background: var(--at-surface); border: 1px solid var(--at-border);
+    border-radius: 12px; padding: 16px;
+  }
+  .kpi .label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--at-text-muted); font-weight: 600; margin-bottom: 8px;
+  }
+  .kpi .value {
+    font-size: 26px; font-weight: 800; letter-spacing: -0.02em;
+    font-family: 'JetBrains Mono', monospace; line-height: 1.1;
+    color: var(--at-text-main);
+    min-height: 30px;
+    display: flex; align-items: baseline; gap: 6px;
+  }
+  /* ₩ 기호는 JetBrains Mono 에서 앞 숫자와 붙어 보인다. 금액은 별도 span 으로
+     두고 자간을 준다. */
+  .kpi .value .money {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .kpi .value .unit {
+    font-size: 13px; font-weight: 600; opacity: .6;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .kpi .hint {
+    font-size: 11px; color: var(--at-text-muted);
+    margin-top: 10px; line-height: 1.4;
+  }
+  .kpi.alert  { border-color: rgba(239,68,68,.55); }
+  .kpi.alert .value { color: var(--at-danger); }
+  .kpi.good .value { color: var(--at-primary); }
+  .kpi.gold .value { color: var(--at-gold); }
+
+  /* --- 패널 --- */
+  .panel {
+    background: var(--at-surface); border: 1px solid var(--at-border);
+    border-radius: 12px; padding: 18px; margin-bottom: 20px;
+  }
+  .panel h2 {
+    font-size: 14px; font-weight: 700; margin-bottom: 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .panel h2 .meta { font-size: 11px; color: var(--at-text-muted); font-weight: 500; }
+
+  /* --- 그래프 (SVG) --- */
+  .chart { width: 100%; height: 220px; display: block; }
+  /* 높이는 속성이 아니라 CSS 로 제어한다(속성이 이김). 로딩 후 JS 가 클래스를 흔든다. */
+  .chart.is-empty { height: 96px; transition: height .15s ease; }
+  .chart .empty-label {
+    fill: var(--at-text-muted); font-size: 12px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .chart .grid  { stroke: var(--at-border); stroke-width: 1; }
+  .chart .axis  { stroke: var(--at-border-hover); stroke-width: 1; }
+  .chart .line  { fill: none; stroke: var(--at-primary); stroke-width: 2.5; }
+  .chart .dot   { fill: var(--at-primary); }
+  .chart text   { fill: var(--at-text-muted); font-size: 10px; font-family: 'JetBrains Mono', monospace; }
+
+  /* --- 테이블 --- */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: auto; }
+  thead th {
+    text-align: left; font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--at-text-muted); font-weight: 600;
+    padding: 8px 10px; border-bottom: 1px solid var(--at-border);
+  }
+  /* 오른쪽 끝 열이 카드 경계에 붙지 않게 마지막 셀에만 여유를 준다. */
+  thead th:last-child, tbody td:last-child { padding-right: 4px; }
+  thead th:first-child, tbody td:first-child { padding-left: 0; }
+  tbody td { padding: 10px; border-bottom: 1px solid rgba(39,39,42,.6); }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: rgba(255,255,255,.02); }
+  td.num { font-family: 'JetBrains Mono', monospace; text-align: right; }
+  .empty { text-align: center; color: var(--at-text-muted); padding: 28px 10px; font-size: 13px; }
+
+  .split { display: grid; gap: 20px; grid-template-columns: 1fr 1fr; }
+  @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+
+  .foot { margin-top: 8px; font-size: 11px; color: var(--at-text-muted); line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div>
+      <h1>반찬 운영 지표</h1>
+      <div class="sub">HANDOFF §7 현장 운영 시험 · 관리자 전용</div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button id="btnCsv" class="btn btn-ghost" type="button">CSV 내보내기</button>
+      <button id="btnRefresh" class="btn" type="button">새로고침</button>
+    </div>
+  </div>
+
+  <!-- 필터 -->
+  <form class="filters" id="filterForm">
+    <div class="field">
+      <label for="fFrom">시작일</label>
+      <input type="date" id="fFrom" name="from"/>
+    </div>
+    <div class="field">
+      <label for="fTo">종료일</label>
+      <input type="date" id="fTo" name="to"/>
+    </div>
+    <div class="field">
+      <label for="fCity">도시</label>
+      <select id="fCity" name="city"><option value="">전체</option></select>
+    </div>
+    <div class="field">
+      <label for="fNoShow">노쇼 경보 기준 (%)</label>
+      <input type="number" id="fNoShow" value="30" min="1" max="100" step="1"/>
+    </div>
+  </form>
+
+  <div class="banner" id="banner"></div>
+
+  <!-- KPI -->
+  <div class="kpi-grid" id="kpis">
+    <div class="kpi"><div class="label">예약 수</div><div class="value" id="kRes">—</div><div class="hint">기간 내 전체 예약</div></div>
+    <div class="kpi"><div class="label">수령 완료</div><div class="value" id="kCol">—</div><div class="hint">collected</div></div>
+    <div class="kpi good"><div class="label">예약→매출 변환율</div><div class="value" id="kConv">—</div><div class="hint">collected / 전체</div></div>
+    <div class="kpi"><div class="label">일일 활성 가게</div><div class="value" id="kActivePerDay">—</div><div class="hint">영업일 평균 · 누적 <span id="kActive">—</span>곳</div></div>
+    <div class="kpi"><div class="label">평균 예약 단가</div><div class="value" id="kAvg">—</div><div class="hint" id="kAvgCur">통화 —</div></div>
+    <div class="kpi"><div class="label">현장 결제 비율</div><div class="value" id="kStore">—</div><div class="hint">수령 중 미결제</div></div>
+    <div class="kpi alert" id="kpiNoShow"><div class="label">노쇼율</div><div class="value" id="kNoShow">—</div><div class="hint" id="kNoShowHint">기준 30%</div></div>
+    <div class="kpi"><div class="label">취소</div><div class="value" id="kCancel">—</div><div class="hint">cancelled</div></div>
+  </div>
+
+  <!-- 일별 추이 -->
+  <div class="panel">
+    <h2>일별 예약 추이 <span class="meta" id="chartMeta"></span></h2>
+    <svg class="chart" id="chart" viewBox="0 0 800 220" preserveAspectRatio="none" style="height:220px"></svg>
+  </div>
+
+  <div class="split">
+    <!-- 메뉴 인기도 -->
+    <div class="panel">
+      <h2>메뉴별 인기도 <span class="meta">상위 20</span></h2>
+      <table>
+        <thead><tr><th>메뉴</th><th>카테고리</th><th style="text-align:right">예약</th><th style="text-align:right">수량</th></tr></thead>
+        <tbody id="dishBody"><tr><td colspan="4" class="empty">데이터 없음</td></tr></tbody>
+      </table>
+    </div>
+
+    <!-- 도시별 판매자 -->
+    <div class="panel">
+      <h2>도시별 판매자 <span class="meta">30일 신규 유입</span></h2>
+      <table>
+        <thead><tr><th>도시</th><th style="text-align:right">판매자</th><th style="text-align:right">승인</th><th style="text-align:right">신규 30일</th><th style="text-align:right">유입율</th></tr></thead>
+        <tbody id="cityBody"><tr><td colspan="5" class="empty">데이터 없음</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="foot">
+    · 금액 지표는 통화가 하나일 때만 의미가 있습니다. 통화가 섞이면 화면이 경고합니다.<br/>
+    · 이 화면은 <code>banchan_ops_summary</code> / <code>banchan_ops_daily_series</code> /
+    <code>banchan_ops_dish_ranking</code> RPC 만 호출합니다. 관리자 세션이 없으면 42501 로 거부됩니다.
+  </div>
+
+</div>
+
+<script type="module">
+(() => {
+  "use strict";
+
+  // --- 설정 (banchan-api.js 와 동일한 방식: meta 또는 window.__ENV__) ---
+  const CFG = {
+    url: (window.__ENV__?.SUPABASE_URL) ||
+         document.querySelector('meta[name="supabase-url"]')?.content || "",
+    key: (window.__ENV__?.SUPABASE_ANON_KEY) ||
+         document.querySelector('meta[name="supabase-anon-key"]')?.content || "",
+  };
+  const live = Boolean(CFG.url && CFG.key);
+
+  const $ = (id) => document.getElementById(id);
+  const banner = $("banner");
+
+  function showBanner(kind, text) {
+    banner.className = "banner show " + kind;
+    banner.textContent = text;
+  }
+  function clearBanner() {
+    banner.className = "banner";
+    banner.textContent = "";
+  }
+
+  function isoDate(d) { return d.toISOString().slice(0, 10); }
+  const today = new Date();
+  const monthAgo = new Date(today.getTime() - 30 * 864e5);
+  $("fFrom").value = isoDate(monthAgo);
+  $("fTo").value = isoDate(today);
+
+  // --- Supabase RPC 호출 ---
+  async function rpc(name, body) {
+    if (!live) {
+      throw new Error("MOCK: SUPABASE_URL / SUPABASE_ANON_KEY 가 없습니다. 실제 지표는 live 모드에서만 나옵니다.");
+    }
+    const res = await fetch(`${CFG.url}/rest/v1/rpc/${name}`, {
+      method: "POST",
+      headers: {
+        "apikey": CFG.key,
+        "Authorization": `Bearer ${CFG.key}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      const t = await res.text();
+      // 42501 = 관리자 아님
+      if (res.status === 403 || /42501|not authorised/.test(t)) {
+        throw new Error("관리자 세션이 아닙니다. banchan_admins 에 등록된 계정으로 로그인하세요.");
+      }
+      throw new Error(`서버 오류 ${res.status}: ${t.slice(0, 200)}`);
+    }
+    return res.json();
+  }
+
+  const nf = new Intl.NumberFormat("ko-KR");
+  const pct = (v) => (v === null || v === undefined) ? "—" : `${Number(v).toFixed(1)}%`;
+
+  // 값 + 단위를 한 줄에 표시한다. 단위는 작고 흘게 그려 숫자와 섞이지 않게.
+  function setValue(id, v, unit) {
+    const el = $(id);
+    if (v === null || v === undefined) { el.textContent = "—"; return; }
+    el.textContent = nf.format(Number(v));
+    if (unit) {
+      const u = document.createElement("span");
+      u.className = "unit";
+      u.textContent = unit;
+      el.appendChild(u);
+    }
+  }
+
+  // 금액 전용: ₩ 기호와 숫자를 한 span 에 넣고 자간을 따로 준다.
+  function setMoney(id, minor, cur) {
+    const el = $(id);
+    if (minor === null || minor === undefined) { el.textContent = "—"; return; }
+    const exp = (cur === "KRW" || cur === "JPY" || cur === "VND") ? 0 : 2;
+    const val = Number(minor) / Math.pow(10, exp);
+    const span = document.createElement("span");
+    span.className = "money";
+    span.textContent = new Intl.NumberFormat("ko-KR", {
+      style: "currency", currency: cur || "KRW", maximumFractionDigits: exp,
+    }).format(val);
+    el.replaceChildren(span);
+  }
+  const money = (minor, cur) => {
+    if (minor === null || minor === undefined) return "—";
+    const exp = (cur === "KRW" || cur === "JPY" || cur === "VND") ? 0 : 2;
+    const val = Number(minor) / Math.pow(10, exp);
+    return new Intl.NumberFormat("ko-KR", { style: "currency", currency: cur || "KRW", maximumFractionDigits: exp }).format(val);
+  };
+
+  // --- 상태 ---
+  let lastSeries = [];
+  let lastSummary = null;
+  let currencyWarned = false;
+
+  // --- KPI 렌더 ---
+  function renderSummary(s) {
+    lastSummary = s;
+    $("kRes").textContent    = nf.format(s.reservations ?? 0);
+    $("kCol").textContent    = nf.format(s.collected ?? 0);
+    $("kCancel").textContent = nf.format(s.cancelled ?? 0);
+    $("kConv").textContent   = pct(s.reservation_to_sale_pct);
+    setValue("kActivePerDay", s.active_sellers_per_day, "곳");
+    $("kActive").textContent = nf.format(s.active_sellers ?? 0);
+    setMoney("kAvg", s.avg_reservation_minor, s.currency);
+    $("kAvgCur").textContent = s.currency
+      ? "통화 " + s.currency
+      : "통화 —";
+    // 통화가 섞이면 서버가 null 을 준다. 그 이유를 숨기지 않는다.
+    if (s.avg_reservation_minor === null && s.reservations > 0) {
+      $("kAvgCur").textContent = "통화 혼재 — 환산 불가";
+    }
+    $("kStore").textContent  = pct(s.paid_at_store_pct);
+
+    const noShow = s.no_show_rate_pct;
+    const threshold = Number($("fNoShow").value) || 30;
+    $("kNoShow").textContent = pct(noShow);
+    $("kNoShowHint").textContent = `기준 ${threshold}%`;
+    $("kpiNoShow").classList.toggle("alert", noShow !== null && noShow >= threshold);
+  }
+
+  // --- 일별 차트 (SVG 직접) ---
+  function renderChart(rows) {
+    lastSeries = rows;
+    const svg = $("chart");
+    const W = 800, H = 220, PAD_L = 40, PAD_B = 26, PAD_T = 10;
+    svg.innerHTML = "";
+
+    if (!rows.length) {
+      // 데이터가 없을 때 220px 검은 사각형만 남기지 않는다.
+      svg.classList.add("is-empty");
+      svg.style.height = "96px";
+      const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      t.setAttribute("x", W / 2);
+      t.setAttribute("y", 48);
+      t.setAttribute("text-anchor", "middle");
+      t.setAttribute("class", "empty-label");
+      t.textContent = live
+        ? "기간 내 예약이 없습니다"
+        : "live 모드에서 일별 추이를 표시합니다";
+      svg.appendChild(t);
+      $("chartMeta").textContent = "";
+      return;
+    }
+    svg.classList.remove("is-empty");
+    svg.style.height = "220px";
+    const max = Math.max(1, ...rows.map(r => Number(r.reservations)));
+    const innerW = W - PAD_L - 10;
+    const innerH = H - PAD_T - PAD_B;
+    const stepX = rows.length > 1 ? innerW / (rows.length - 1) : 0;
+    const y = (v) => PAD_T + innerH - (Number(v) / max) * innerH;
+    const x = (i) => PAD_L + i * stepX;
+
+    // 그리드 — 눈금은 정수로 반올림하되 서로 다른 값이 나오도록 간격을 정한다.
+    // max 를 4 로 나누면 3/2.25/1.5/0.75 처럼 반올림으로 중복되는 경우(3,2,2,1,0)가 생긴다.
+    const step = Math.max(1, Math.ceil(max / 4));
+    const top = step * 4;
+    const yScale = (v) => PAD_T + innerH - (Number(v) / top) * innerH;
+
+    for (let g = 0; g <= 4; g++) {
+      const val = top - step * g;
+      const gy = PAD_T + (innerH / 4) * g;
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", PAD_L); line.setAttribute("x2", W - 10);
+      line.setAttribute("y1", gy);    line.setAttribute("y2", gy);
+      line.setAttribute("class", "grid");
+      svg.appendChild(line);
+      const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      t.setAttribute("x", 4); t.setAttribute("y", gy + 3);
+      t.textContent = String(val);
+      svg.appendChild(t);
+    }
+
+    // 축
+    const axis = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    axis.setAttribute("x1", PAD_L); axis.setAttribute("x2", PAD_L);
+    axis.setAttribute("y1", PAD_T); axis.setAttribute("y2", PAD_T + innerH);
+    axis.setAttribute("class", "axis");
+    svg.appendChild(axis);
+
+    // 라인
+    const d = rows.map((r, i) => `${i === 0 ? "M" : "L"}${x(i)},${yScale(r.reservations)}`).join(" ");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", d);
+    path.setAttribute("class", "line");
+    svg.appendChild(path);
+
+    // 점 + 날짜 라벨 (최대 6개)
+    const labelEvery = Math.max(1, Math.ceil(rows.length / 6));
+    rows.forEach((r, i) => {
+      const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c.setAttribute("cx", x(i)); c.setAttribute("cy", yScale(r.reservations));
+      c.setAttribute("r", 3); c.setAttribute("class", "dot");
+      svg.appendChild(c);
+      if (i % labelEvery === 0 || i === rows.length - 1) {
+        const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        // 양 끝 라벨은 잘리지 않게 정렬을 바꾼다.
+        const isFirst = i === 0;
+        const isLast = i === rows.length - 1;
+        if (isFirst && rows.length > 1) t.setAttribute("text-anchor", "start");
+        else if (isLast && rows.length > 1) t.setAttribute("text-anchor", "end");
+        else t.setAttribute("text-anchor", "middle");
+        t.setAttribute("x", isFirst ? x(i) - 2 : (isLast ? x(i) + 10 : x(i)));
+        t.setAttribute("y", H - 8);
+        t.textContent = String(r.service_date).slice(5);
+        svg.appendChild(t);
+      }
+    });
+
+    $("chartMeta").textContent = `${rows[0].service_date} ~ ${rows[rows.length - 1].service_date} · 최대 ${max}건/일`;
+  }
+
+  // --- 테이블 ---
+  function renderDishes(rows) {
+    const tb = $("dishBody");
+    if (!rows.length) { tb.innerHTML = '<tr><td colspan="4" class="empty">데이터 없음</td></tr>'; return; }
+    tb.innerHTML = rows.map(r => `
+      <tr>
+        <td>${esc(r.dish_name)}</td>
+        <td>${esc(r.category || "—")}</td>
+        <td class="num">${nf.format(r.reservations)}</td>
+        <td class="num">${nf.format(r.total_qty)}</td>
+      </tr>`).join("");
+  }
+
+  function renderCities(rows) {
+    const tb = $("cityBody");
+    const sel = $("fCity");
+    // 도시 셀렉트도 채운다 (최초 1회)
+    if (sel.options.length <= 1) {
+      rows.forEach(c => {
+        const o = document.createElement("option");
+        o.value = c.city_id; o.textContent = c.city_name;
+        sel.appendChild(o);
+      });
+    }
+    if (!rows.length) { tb.innerHTML = '<tr><td colspan="5" class="empty">데이터 없음</td></tr>'; return; }
+    tb.innerHTML = rows.map(r => `
+      <tr>
+        <td>${esc(r.city_name)}</td>
+        <td class="num">${nf.format(r.sellers_total)}</td>
+        <td class="num">${nf.format(r.sellers_approved)}</td>
+        <td class="num">${nf.format(r.sellers_new_30d)}</td>
+        <td class="num">${r.new_seller_share_pct === null ? "—" : pct(r.new_seller_share_pct)}</td>
+      </tr>`).join("");
+  }
+
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, c => (
+      { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]
+    ));
+  }
+
+  // --- 로드 ---
+  async function load() {
+    clearBanner();
+    const from = $("fFrom").value;
+    const to = $("fTo").value;
+    const cityId = $("fCity").value || null;
+
+    if (!from || !to) { showBanner("err", "시작일과 종료일을 지정하세요."); return; }
+    if (from > to)   { showBanner("err", "시작일이 종료일보다 늦습니다."); return; }
+
+    $("btnRefresh").disabled = true;
+    try {
+      // RPC 3개는 하나가 실패하면 전체 지표가 안 뜨는 게 맞다(서로 의존적인 숫자).
+      // 도시 뷰는 독립적이므로 따로 조회한다 — 여기 넣으면 부가 정보 하나 때문에
+      // 전체 KPI 가 날아간다.
+      const [summary, series, dishes] = await Promise.all([
+        rpc("banchan_ops_summary",       { p_from: from, p_to: to, p_city_id: cityId }),
+        rpc("banchan_ops_daily_series",  { p_from: from, p_to: to, p_city_id: cityId }),
+        rpc("banchan_ops_dish_ranking",  { p_from: from, p_to: to, p_city_id: cityId, p_limit: 20 }),
+      ]);
+      // summary 는 setof 1행 배열
+      const s = Array.isArray(summary) ? summary[0] : summary;
+      renderSummary(s || {});
+      renderChart(Array.isArray(series) ? series : []);
+      renderDishes(Array.isArray(dishes) ? dishes : []);
+
+      // 도시 뷰는 403/404 여도 나머지 숫자를 막지 않는다.
+      const cities = await loadCitiesView().catch(() => []);
+      renderCities(Array.isArray(cities) ? cities : []);
+      currencyWarned = false;
+    } catch (e) {
+      const msg = String(e.message || e);
+      if (msg.startsWith("MOCK:")) {
+        showBanner("warn", msg.slice(5).trim() + " — 현재는 시안(레이아웃)만 표시됩니다.");
+      } else {
+        showBanner("err", msg);
+      }
+      renderChart([]);
+      renderDishes([]);
+      renderCities([]);
+    } finally {
+      $("btnRefresh").disabled = false;
+    }
+  }
+
+  // 도시 뷰는 REST 로 읽는다 (뷰에는 RLS 가 그대로 걸린다)
+  async function loadCitiesView() {
+    if (!live) return [];
+    const res = await fetch(`${CFG.url}/rest/v1/banchan_ops_city?select=*`, {
+      headers: { apikey: CFG.key, Authorization: `Bearer ${CFG.key}` },
+    });
+    if (!res.ok) {
+      // 403 = 관리자 세션 아님. 부가 정보이므로 조용히 비운다.
+      return [];
+    }
+    return res.json();
+  }
+
+  // --- CSV ---
+  function toCsv() {
+    const rows = [];
+    if (lastSummary) {
+      rows.push(["구분", "값"]);
+      rows.push(["예약 수", lastSummary.reservations]);
+      rows.push(["수령 완료", lastSummary.collected]);
+      rows.push(["취소", lastSummary.cancelled]);
+      rows.push(["노쇼", lastSummary.no_show]);
+      rows.push(["예약→매출 변환율(%)", lastSummary.reservation_to_sale_pct]);
+      rows.push(["일일 활성 가게", lastSummary.active_sellers]);
+      rows.push(["평균 예약 단가(minor)", lastSummary.avg_reservation_minor]);
+      rows.push(["통화", lastSummary.currency]);
+      rows.push(["현장 결제 비율(%)", lastSummary.paid_at_store_pct]);
+      rows.push(["노쇼율(%)", lastSummary.no_show_rate_pct]);
+      rows.push([]);
+    }
+    rows.push(["service_date", "reservations", "collected", "cancelled", "no_show", "gross_minor"]);
+    lastSeries.forEach(r => rows.push([
+      r.service_date, r.reservations, r.collected, r.cancelled, r.no_show, r.gross_minor,
+    ]));
+    const csv = rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `banchan-ops-${$("fFrom").value}-${$("fTo").value}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  // --- 이벤트 ---
+  $("filterForm").addEventListener("submit", (e) => { e.preventDefault(); load(); });
+  $("fFrom").addEventListener("change", load);
+  $("fTo").addEventListener("change", load);
+  $("fCity").addEventListener("change", load);
+  $("fNoShow").addEventListener("change", () => { if (lastSummary) renderSummary(lastSummary); });
+  $("btnRefresh").addEventListener("click", load);
+  $("btnCsv").addEventListener("click", toCsv);
+
+  // 도시 목록 먼저 채우고 지표 로드
+  (async () => {
+    try {
+      if (live) {
+        const cities = await loadCitiesView();
+        if (cities.length) renderCities(cities);
+      }
+    } catch { /* 시안 모드 */ }
+    await load();
+  })();
+})();
+</script>
+</body>
+</html>
