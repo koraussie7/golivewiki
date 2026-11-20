@@ -1106,6 +1106,13 @@
 
     $("mapEmpty").hidden = shops.length > 0;
     $("mapInfo").hidden = true;
+    // 지도를 끈 상태(타일 키 만료 등)에서는 핀을 눌러야 미리보기가 뜬다.
+    // 그런데 처음 들어온 사람은 핀이 눌리는지 모르므로 빈 검은 판만 보인다.
+    // 지도가 없을 때는 첫 판매자를 기본 선택해 미리보기를 채운다.
+    if (!leafletReady && !state.activeShopId && shops.length > 0) {
+      const first = shops.find((s) => !s.menuUndefined);
+      if (first) state.activeShopId = first.id;
+    }
 
     mapEl.setAttribute(
       "aria-label",
