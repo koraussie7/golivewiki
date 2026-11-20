@@ -1111,7 +1111,8 @@
     // 지도가 없을 때는 첫 판매자를 기본 선택해 미리보기를 채운다.
     if (!leafletReady && !state.activeShopId && shops.length > 0) {
       const first = shops.find((s) => !s.menuUndefined);
-      if (first) state.activeShopId = first.id;
+      // activeShopId 만 세우면 패널은 여전히 빈 채다. 그리는 함수까지 불러야 한다.
+      if (first) showMapInfo(first.id);
     }
 
     mapEl.setAttribute(
