@@ -36,6 +36,15 @@
        * 파일을 고치지 않고도 운영자가 지도·영상 URL 을 시험할 수 있게 하려는 것.
        * (지도 OFF·목업 예약 불가는 기본값 그대로 유지된다) */
       window.__ENV__ = window.__ENV__ || {};
+
+      // 지도 타일은 이 사이트를 거쳐서 내려받는다(/tiles/ 는 nginx 가 OSM 을 프록시).
+      // 사용자 브라우저의 DNS 가 tile.openstreetmap.org 를 막는 환경(회사망,
+      // Tailscale MagicDNS 등)에서도 지도가 뜨게 하려는 것. 쿼리로 덮어쓸 수 있다.
+      if (!window.__ENV__.MAP_PROVIDER) window.__ENV__.MAP_PROVIDER = "osm";
+      if (!window.__ENV__.TILE_URL) {
+        window.__ENV__.TILE_URL = location.origin + "/tiles/{z}/{x}/{y}.png";
+      }
+
       try {
         const q = new URLSearchParams(window.location.search);
         for (const [key, envKey] of [
