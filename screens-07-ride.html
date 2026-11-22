@@ -224,7 +224,8 @@
 
       const map = L.map('ride-map', { zoomControl: false }).setView([37.505, 127.035], 14);
       L.control.zoom({ position: 'bottomright' }).addTo(map);
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      const tileUrl = (window.location.origin && window.location.origin.startsWith('http')) ? (window.location.origin + '/tiles/{z}/{x}/{y}.png') : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+      L.tileLayer(tileUrl, {
         attribution: '© OpenStreetMap contributors',
         maxZoom: 19,
       }).addTo(map);

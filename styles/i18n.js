@@ -160,7 +160,8 @@ const I18N_DICTIONARY = {
     qp_btn_next: "다음 단계로 계속 (위자드 이동)",
 
     // Categories
-    cat_all: "🔥 전체 실시간",
+        cat_banchan: "🍱 반찬 · 치킨 픽업",
+cat_all: "🔥 전체 실시간",
     cat_cleaning: "🧹 청소 & 정리",
     cat_removal: "📦 이사 & 용달",
     cat_assembly: "🔧 가구 조립 & 수리",
@@ -372,7 +373,8 @@ const I18N_DICTIONARY = {
     qp_ph_budget: "60,000",
     qp_btn_next: "Continue to Step 2 (Wizard)",
 
-    cat_all: "🔥 All Live",
+        cat_banchan: "🍱 Banchan & Chicken",
+cat_all: "🔥 All Live",
     cat_cleaning: "🧹 Cleaning",
     cat_removal: "📦 Removals",
     cat_assembly: "🔧 Handyman & Assembly",
@@ -581,7 +583,8 @@ const I18N_DICTIONARY = {
     qp_ph_budget: "60.000",
     qp_btn_next: "Tiếp tục bước tiếp theo",
 
-    cat_all: "🔥 Tất cả trực tiếp",
+        cat_banchan: "🍱 Món phụ & Gà rán",
+cat_all: "🔥 Tất cả trực tiếp",
     cat_cleaning: "🧹 Dọn dẹp nhà cửa",
     cat_removal: "📦 Chuyển nhà & xe tải",
     cat_assembly: "🔧 Lắp ráp & sửa chữa",
@@ -790,7 +793,8 @@ const I18N_DICTIONARY = {
     qp_ph_budget: "60,000",
     qp_btn_next: "次へ進む（ウィザード起動）",
 
-    cat_all: "🔥 すべてのリアルタイム",
+        cat_banchan: "🍱 おかず・チキン注文",
+cat_all: "🔥 すべてのリアルタイム",
     cat_cleaning: "🧹 ハウスクリーニング",
     cat_removal: "📦 引っ越し・軽トラ運搬",
     cat_assembly: "🔧 家具組立・リペア",
@@ -996,7 +1000,8 @@ const I18N_DICTIONARY = {
     qp_ph_budget: "60,000",
     qp_btn_next: "继续下一步（进入向导）",
 
-    cat_all: "🔥 全部实时",
+        cat_banchan: "🍱 小菜与炸鸡自取",
+cat_all: "🔥 全部实时",
     cat_cleaning: "🧹 保洁与整理",
     cat_removal: "📦 搬家与货运",
     cat_assembly: "🔧 家具组装与维修",
@@ -1201,7 +1206,8 @@ const I18N_DICTIONARY = {
     qp_ph_budget: "60,000",
     qp_btn_next: "अगले चरण पर जाएँ",
 
-    cat_all: "🔥 सभी लाइव कार्य",
+        cat_banchan: "🍱 साइड डिश और चिकन पिकअप",
+cat_all: "🔥 सभी लाइव कार्य",
     cat_cleaning: "🧹 घर की सफ़ाई",
     cat_removal: "📦 सामान शिफ्टिंग",
     cat_assembly: "🔧 फर्नीचर असेंबली",
@@ -1429,7 +1435,8 @@ const I18N_DICTIONARY = {
     qp_ph_budget: "60.000",
     qp_btn_next: "Continuar (Asistente)",
 
-    cat_all: "🔥 Todo en Vivo",
+        cat_banchan: "🍱 Guarnición y Pollo",
+cat_all: "🔥 Todo en Vivo",
     cat_cleaning: "🧹 Limpieza del Hogar",
     cat_removal: "📦 Mudanzas y Fletes",
     cat_assembly: "🔧 Armado y Reparación",

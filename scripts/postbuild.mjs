@@ -62,7 +62,7 @@ console.log(`\n✅ postbuild complete: ${(totalBefore/1024).toFixed(1)}KB → ${
 // <script src> (no type="module"), so Vite emits the HTML but never copies the
 // scripts. Without this the built page loads two 404s and renders zero cards.
 // Only these two files are copied — the rest of js/ belongs to other pages.
-const BANCHAN_SCRIPTS = ["banchan-api.js", "banchan-mock.js"];
+const BANCHAN_SCRIPTS = ["banchan-api.js", "banchan-mock.js", "admin-guard.js"];
 const JS_SRC = path.join(ROOT, "js");
 const JS_DEST = path.join(ROOT, "dist", "js");
 fs.mkdirSync(JS_DEST, { recursive: true });

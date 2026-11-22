@@ -407,6 +407,124 @@
     padding:60px 24px;
   }
 
+  
+  /* Mobile Menu Styles */
+  .mobile-menu-btn {
+    display: none;
+    background: #141418;
+    border: 1px solid var(--at-border);
+    border-radius: 8px;
+    color: var(--at-text-main);
+    padding: 8px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    transition: all .2s;
+  }
+  .mobile-menu-btn:hover {
+    border-color: var(--at-primary);
+  }
+  .mobile-menu-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+  .mobile-menu-btn .icon-close {
+    display: none;
+  }
+  .mobile-menu-btn.active .icon-hamburger {
+    display: none;
+  }
+  .mobile-menu-btn.active .icon-close {
+    display: block;
+  }
+
+  @media (max-width: 960px) {
+    .global-nav {
+      padding: 10px 16px;
+    }
+    .nav-inner {
+      position: relative;
+    }
+    .logo {
+      font-size: 18px;
+    }
+    .logo-badge {
+      display: none;
+    }
+    .mobile-menu-btn {
+      display: inline-flex;
+    }
+    .nav-actions {
+      display: none;
+      position: absolute;
+      top: calc(100% + 10px);
+      left: -16px;
+      right: -16px;
+      background: #0d0d12;
+      border-bottom: 1px solid var(--at-border);
+      border-top: 1px solid var(--at-border);
+      padding: 18px 20px 24px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.85);
+      max-height: calc(100vh - 80px);
+      overflow-y: auto;
+      z-index: 1000;
+    }
+    .nav-actions.show {
+      display: flex;
+    }
+    .nav-actions .lang-switcher-wrap {
+      width: 100%;
+      margin-bottom: 8px;
+    }
+    .nav-actions .lang-btn {
+      width: 100%;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: #18181f;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    .nav-actions .lang-dropdown {
+      position: static;
+      width: 100%;
+      margin-top: 8px;
+      box-sizing: border-box;
+      background: #14141a;
+    }
+    .nav-actions .nav-link {
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 10px;
+      background: #15151c;
+      border: 1px solid transparent !important;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #e4e4e7;
+      transition: all .2s;
+    }
+    .nav-actions .nav-link:hover,
+    .nav-actions .nav-link:active {
+      background: #1c1c24;
+      color: #fff;
+    }
+    .nav-actions .btn-post-task {
+      justify-content: center;
+      padding: 14px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 12px;
+      margin-top: 10px;
+      box-shadow: 0 4px 16px rgba(20, 235, 192, 0.3);
+    }
+  }
+
   @media (max-width: 960px) {
     .hero-container { grid-template-columns: 1fr; }
     .hero-title { font-size: 38px; }
@@ -430,7 +548,11 @@
       <input type="text" data-i18n-ph="search_placeholder" placeholder="어떤 도움이 필요하신가요? (예: 이사, 청소, 조립, 개발)"/>
     </div>
 
-    <div class="nav-actions">
+    <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="메뉴 열기" onclick="toggleMobileMenu()">
+      <svg class="icon-hamburger" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+      <svg class="icon-close" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+    </button>
+    <div class="nav-actions" id="nav-actions">
       <!-- Universal Language Switcher Component -->
       <div class="lang-switcher-wrap">
         <button class="lang-btn" onclick="toggleLangDropdown()">
@@ -682,6 +804,17 @@
       const d = document.getElementById('lang-dropdown');
       if (d) d.classList.remove('show');
     }
+    
+    function toggleMobileMenu() {
+      const nav = document.getElementById("nav-actions");
+      const btn = document.getElementById("mobile-menu-btn");
+      if (nav && btn) {
+        nav.classList.toggle("show");
+        btn.classList.toggle("active");
+      }
+    }
+    window.toggleMobileMenu = toggleMobileMenu;
+
     window.toggleLangDropdown = toggleLangDropdown;
     window.switchLanguage = switchLanguage;
     window.addEventListener('click', function(e) {

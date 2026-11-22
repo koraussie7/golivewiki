@@ -333,7 +333,7 @@
 </style>
   <style>html.admin-gate-pending body{visibility:hidden}</style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="./js/admin-guard.js"></script>
+  <script defer src="./js/admin-guard.js?v=20261122"></script>
 </head>
 <body>
 
@@ -505,7 +505,8 @@
   L.control.zoom({ position: 'bottomright' }).addTo(map);
 
   // 2. Official OpenStreetMap Tiles (100% Free, No API Key Required)
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  const tileUrl = (window.location.origin && window.location.origin.startsWith('http')) ? (window.location.origin + '/tiles/{z}/{x}/{y}.png') : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  L.tileLayer(tileUrl, {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     maxZoom: 19
   }).addTo(map);
