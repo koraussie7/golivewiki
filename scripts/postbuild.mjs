@@ -62,7 +62,7 @@ console.log(`\n✅ postbuild complete: ${(totalBefore/1024).toFixed(1)}KB → ${
 // <script src> (no type="module"), so Vite emits the HTML but never copies the
 // scripts. Without this the built page loads two 404s and renders zero cards.
 // Only these two files are copied — the rest of js/ belongs to other pages.
-const BANCHAN_SCRIPTS = ["banchan-api.js", "banchan-mock.js"];
+const BANCHAN_SCRIPTS = ["banchan-api.js", "banchan-mock.js", "admin-guard.js"];
 const JS_SRC = path.join(ROOT, "js");
 const JS_DEST = path.join(ROOT, "dist", "js");
 fs.mkdirSync(JS_DEST, { recursive: true });
@@ -75,4 +75,20 @@ for (const file of BANCHAN_SCRIPTS) {
   }
   fs.copyFileSync(srcPath, destPath);
   console.log(`📦 copied js/${file}`);
+}
+
+// --- /banchan route ---------------------------------------------------------
+// golive.wiki/banchan 이 서버의 try_files 폴백(index.html)으로 떨어지지 않도록
+// 실제 디렉터리 인덱스를 dist 에 만든다. 내용은 redirect 한 장이고,
+// 배포 스크립트의 보존 목록 계산에도 dist 파일로 잡힌다.
+{
+  const routeSrc = path.join(ROOT, "banchan", "index.html");
+  const routeDir = path.join(ROOT, "dist", "banchan");
+  if (fs.existsSync(routeSrc)) {
+    fs.mkdirSync(routeDir, { recursive: true });
+    fs.copyFileSync(routeSrc, path.join(routeDir, "index.html"));
+    console.log("📦 copied banchan/index.html (/banchan 경로)");
+  } else {
+    console.warn("⚠️  missing banchan/index.html, /banchan 경로가 동작하지 않음");
+  }
 }

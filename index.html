@@ -275,6 +275,17 @@
     gap: 8px;
     transition: all .2s;
   }
+  /* 반찬 마켓 전용 강조 pill — 카테고리 목록 맨 앞에서 눈에 띄게 한다 */
+  .cat-pill.banchan-pill {
+    background: linear-gradient(135deg, rgba(245,158,11,.18), rgba(20,235,192,.14));
+    border-color: rgba(245,158,11,.55);
+    color: #FCD34D;
+  }
+  .cat-pill.banchan-pill:hover {
+    background: linear-gradient(135deg, #F59E0B, #14EBC0);
+    color: #09090B;
+    border-color: #F59E0B;
+  }
   .cat-pill:hover, .cat-pill.active {
     background: var(--at-primary);
     color: #09090B;
@@ -396,11 +407,156 @@
     padding:60px 24px;
   }
 
+  
+  /* Mobile Menu Styles */
+  .mobile-menu-btn {
+    display: none;
+    background: #141418;
+    border: 1px solid var(--at-border);
+    border-radius: 8px;
+    color: var(--at-text-main);
+    padding: 8px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    transition: all .2s;
+  }
+  .mobile-menu-btn:hover {
+    border-color: var(--at-primary);
+  }
+  .mobile-menu-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+  .mobile-menu-btn .icon-close {
+    display: none;
+  }
+  .mobile-menu-btn.active .icon-hamburger {
+    display: none;
+  }
+  .mobile-menu-btn.active .icon-close {
+    display: block;
+  }
+
+  @media (max-width: 960px) {
+    .global-nav {
+      padding: 10px 16px;
+    }
+    .nav-inner {
+      position: relative;
+    }
+    .logo {
+      font-size: 18px;
+    }
+    .logo-badge {
+      display: none;
+    }
+    .mobile-menu-btn {
+      display: inline-flex;
+    }
+    .nav-actions {
+      display: none;
+      position: absolute;
+      top: calc(100% + 10px);
+      left: -16px;
+      right: -16px;
+      background: #0d0d12;
+      border-bottom: 1px solid var(--at-border);
+      border-top: 1px solid var(--at-border);
+      padding: 18px 20px 24px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.85);
+      max-height: calc(100vh - 80px);
+      overflow-y: auto;
+      z-index: 1000;
+    }
+    .nav-actions.show {
+      display: flex;
+    }
+    .nav-actions .lang-switcher-wrap {
+      width: 100%;
+      margin-bottom: 8px;
+    }
+    .nav-actions .lang-btn {
+      width: 100%;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: #18181f;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    .nav-actions .lang-dropdown {
+      position: static;
+      width: 100%;
+      margin-top: 8px;
+      box-sizing: border-box;
+      background: #14141a;
+    }
+    .nav-actions .nav-link {
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 10px;
+      background: #15151c;
+      border: 1px solid transparent !important;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #e4e4e7;
+      transition: all .2s;
+    }
+    .nav-actions .nav-link:hover,
+    .nav-actions .nav-link:active {
+      background: #1c1c24;
+      color: #fff;
+    }
+    .nav-actions .btn-post-task {
+      justify-content: center;
+      padding: 14px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 12px;
+      margin-top: 10px;
+      box-shadow: 0 4px 16px rgba(20, 235, 192, 0.3);
+    }
+  }
+
   @media (max-width: 960px) {
     .hero-container { grid-template-columns: 1fr; }
     .hero-title { font-size: 38px; }
     .nav-search { display: none; }
     .tasks-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ---- nav fix (must stay AFTER the rules above) ---- */
+  .nav-link, .nav-actions a { white-space: nowrap; flex-shrink: 0; }
+  .nav-actions { min-width: 0; flex-shrink: 1; flex-wrap: nowrap; }
+  @media (min-width: 1025px) and (max-width: 1280px) {
+    .nav-actions { gap: 2px; }
+    .nav-actions .nav-link { padding: 8px 5px; font-size: 12.5px; }
+    .nav-actions .btn-post-task { padding: 8px 10px; font-size: 12px; }
+    .brand { font-size: 15px; }
+  }
+  /* ---- category pills fix: fit all chips in one row on desktop (>=1025px) ---- */
+  @media (min-width: 1025px) {
+    .category-pills { gap: 6px !important; }
+    .category-pills .cat-pill, .category-pills .pill { padding: 9px 14px !important; font-size: 13.5px !important; gap: 6px !important; }
+  }
+  @media (min-width: 1025px) and (max-width: 1279px) {
+    .category-pills { gap: 4px !important; }
+    .category-pills .cat-pill, .category-pills .pill { padding: 8px 11px !important; font-size: 12.5px !important; gap: 5px !important; }
+  }
+  @media (min-width: 1025px) and (max-width: 1099px) {
+    .category-pills { gap: 3px !important; }
+    .category-pills .cat-pill, .category-pills .pill { padding: 7px 8px !important; font-size: 11.5px !important; gap: 4px !important; }
+  }
+  @media (min-width: 1025px) and (max-width: 1049px) {
+    .category-pills { gap: 2px !important; }
+    .category-pills .cat-pill, .category-pills .pill { padding: 6px 6px !important; font-size: 11px !important; gap: 3px !important; }
   }
 </style>
 </head>
@@ -419,7 +575,11 @@
       <input type="text" data-i18n-ph="search_placeholder" placeholder="어떤 도움이 필요하신가요? (예: 이사, 청소, 조립, 개발)"/>
     </div>
 
-    <div class="nav-actions">
+    <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="메뉴 열기" onclick="toggleMobileMenu()">
+      <svg class="icon-hamburger" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+      <svg class="icon-close" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+    </button>
+    <div class="nav-actions" id="nav-actions">
       <!-- Universal Language Switcher Component -->
       <div class="lang-switcher-wrap">
         <button class="lang-btn" onclick="toggleLangDropdown()">
@@ -444,6 +604,7 @@
 
       <a href="screens-04-dashboard.html" class="nav-link" data-i18n="nav_find_work">일 찾기</a>
       <a href="screens-07-ride.html" class="nav-link" style="color:var(--at-primary);" data-i18n="nav_ride">🚕 라이드</a>
+      <a href="banchan.html" class="nav-link" style="color:var(--at-primary); font-weight:800;">🍱 반찬 마켓</a>
       <a href="drone.html" class="nav-link" style="color:var(--at-primary);">🚁 드론 관제</a>
       <a href="smartglass.html" class="nav-link" style="color:var(--at-primary);">🥽 스마트글래스</a>
       <a href="login.html" class="nav-link" id="nav-auth" style="color:var(--at-primary); border:1px solid rgba(20,235,192,0.3); border-radius:999px;" data-i18n="nav_login">로그인</a>
@@ -514,6 +675,7 @@
 <!-- Category Filter Pills -->
 <div class="category-section">
   <div class="category-pills">
+    <a href="banchan.html" class="cat-pill banchan-pill" data-i18n="cat_banchan">🍱 반찬 · 치킨 픽업</a>
     <a href="#" class="cat-pill active" data-i18n="cat_all">🔥 전체 실시간</a>
     <a href="#" class="cat-pill" data-i18n="cat_cleaning">🧹 청소 & 정리</a>
     <a href="#" class="cat-pill" data-i18n="cat_removal">📦 이사 & 용달</a>
@@ -669,6 +831,17 @@
       const d = document.getElementById('lang-dropdown');
       if (d) d.classList.remove('show');
     }
+    
+    function toggleMobileMenu() {
+      const nav = document.getElementById("nav-actions");
+      const btn = document.getElementById("mobile-menu-btn");
+      if (nav && btn) {
+        nav.classList.toggle("show");
+        btn.classList.toggle("active");
+      }
+    }
+    window.toggleMobileMenu = toggleMobileMenu;
+
     window.toggleLangDropdown = toggleLangDropdown;
     window.switchLanguage = switchLanguage;
     window.addEventListener('click', function(e) {
